@@ -36,7 +36,7 @@ runs:
   using: "composite"
   steps:
     - name: Checkout current repo
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.0.3
       with:
         fetch-depth: 0
         token: ${{ inputs.TOKEN || github.token }}
