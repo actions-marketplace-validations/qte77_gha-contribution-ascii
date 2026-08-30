@@ -1,3 +1,4 @@
+<!-- markdownlint-disable MD024 -->
 # Changelog
 
 All notable changes to this project will be documented in this file.
@@ -15,6 +16,42 @@ Types of changes:
 - `Security` in case of vulnerabilities.
 
 ## [Unreleased]
+
+### Fixed
+
+- `bump-and-release.yaml` cleanup no longer deletes the version tag/release on
+  failure. Combined with "Enable release immutability", the previous behavior
+  permanently burned tag names on every failed dispatch — `v2.3.0` itself
+  became unreachable. See #85, #89.
+
+---
+
+## [2.3.1] - 2026-05-08
+
+(`v2.3.0` was burned by failed `bump-and-release.yaml` runs interacting with
+release immutability — see issue #85. Released as `v2.3.1`.)
+
+### Added
+
+- `MAX_TARGET` input caps `target_count` to prevent runaway escalation across
+  repeated dispatches (`target = max + 1` + append-only `gh-pages` is otherwise
+  unbounded). Empty or `0` keeps the legacy uncapped behavior.
+
+### Fixed
+
+- `COMPENSATE` now queries each calendar year a paint spans and merges results.
+  Previous logic queried `start_date - 365d` → today, silently exceeding GitHub's
+  1-year GraphQL window for backdated paints and falling back to `INTENSITY`.
+- Painted commits pin `GIT_AUTHOR_DATE` to `+00:00` so the graph-bucket day no
+  longer depends on the runner's local timezone.
+
+### Docs
+
+- Removed inaccurate "ghost contributions persist after `gh-pages` deletion"
+  claim from advanced docs (contradicted the README DISCLAIMER, which is correct:
+  deleting `gh-pages` clears the graph contributions within ~24h).
+- Markdown lint fixes (MD024 disable, MD060 separator pad) and replaced 301-redirected GitHub docs link.
+- `lint-md-links` workflow grants `issues: write` for the reusable `notify` job.
 
 ---
 
