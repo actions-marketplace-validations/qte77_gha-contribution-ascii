@@ -23,7 +23,7 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: gh-pages-paint
@@ -33,8 +33,11 @@ jobs:
   test-local:
     name: Test local code
     runs-on: ubuntu-latest
+    # Pushes the painted commits to gh-pages when dry_run is off.
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: ./
         with:
           TEXT: ${{ inputs.text }}
@@ -48,10 +51,11 @@ jobs:
     name: Paint (published action, dry-run only)
     runs-on: ubuntu-latest
     steps:
-      - uses: qte77/gha-contribution-ascii@v2
+      - uses: qte77/gha-contribution-ascii@17377b419939e65757a1aaf7ee6afe2bf3612d34  # v2.4.1
         with:
           TEXT: ${{ inputs.text }}
-          TOKEN: ${{ secrets.CONTRIBUTION_PAT || secrets.GITHUB_TOKEN }}
+          # Reason: a dry run only reads, so this job never gets the PAT.
+          TOKEN: ${{ github.token }}
           START_DATE: ${{ inputs.start_date }}
           DRY_RUN: "true"
           INVERSE: ${{ inputs.inverse || 'false' }}

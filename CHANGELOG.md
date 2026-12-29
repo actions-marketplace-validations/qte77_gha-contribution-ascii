@@ -17,6 +17,43 @@ Types of changes:
 
 ## [Unreleased]
 
+### Changed
+
+- `.github/dependabot.yaml`: version updates once a month instead of once a week, one grouped PR for all actions, major versions included
+
+---
+
+## [2.4.1] - 2026-12-12
+
+### Changed
+
+- Re-pinned the qte77/.github reusable workflows (`bump-version.yml`, `publish-release.yml`, `tag-release.yml`) from v0.1.2 to the v0.1.3 tag commit: the bump fails when the base branch moved after its checkout (qte77/.github#82), and Release notes drop a trailing `---` separator (qte77/.github#84)
+- Release flow moved to the `qte77/.github` reusable workflows, pinned to the v0.1.2 tag commit (#98). `bump-and-release.yaml` now only opens the signed bump PR (bump-my-version 1.8.1 as before); the new `tag-release.yaml` tags `vX.Y.Z` on main after that PR merges, publishes the GitHub Release and moves `v2` to the tag's commit; the new `publish-release.yaml` re-publishes a given `vX.Y.Z` tag. `.github/scripts/delete_branch_pr_tag.sh` is removed, since no workflow calls it any more and the reusables never delete tags.
+
+### Security
+
+- Pinned every remaining `uses:` ref in `.github/workflows/*` and `action.yaml` to its commit SHA (`actions/checkout@v7`, `callowayproject/bump-my-version@1.8.1`, `github/codeql-action/{init,autobuild,analyze}@v4`, the self-reference `qte77/gha-contribution-ascii@v2`), required by the org's new SHA-pinning Actions policy; this also fixes the resulting `CodeQL` workflow `startup_failure`. No version changes.
+- `test-action.yml` and `paint-2025.yml` default to `contents: read`; only the jobs that can push the painted commits to `gh-pages` (`test-local` and the four paint jobs) get `contents: write`. The `paint` job in `test-action.yml` always runs a dry run and now stays read-only.
+- The `paint` job in `test-action.yml` passes only `github.token`, never `CONTRIBUTION_PAT`, since its dry run only reads. `paint-2025.yml` joins the `gh-pages-paint` concurrency group that `test-action.yml` uses, so two dispatches cannot push to `gh-pages` at the same time.
+
+### Fixed
+
+- Moved `github/codeql-action/{init,autobuild,analyze}` to v4.39.4 together and grouped them in `.github/dependabot.yaml`, so Dependabot bumps all three in one PR. Separate PRs left one step on the old version, and the `Analyze` job failed on the version mismatch.
+
+---
+
+## [2.4.0] - 2026-11-09
+
+### Changed
+
+- README follows the qte77 doc-structure canon: tagline right after the H1;
+  badges ordered License → Version → CI; Version badge is blue and links to
+  the CHANGELOG; `## What`/`## How`/`## Why`/`## Refs` sections; Proof of Work
+  and the disclaimer collapsed into `<details>`. Usage, inputs and limitations
+  moved to `docs/advanced-usage.md`, along with Development;
+  the proof SVG moved to `assets/images/` and now adapts to light/dark theme.
+  The `bump-my-version` README search pattern follows the new badge. See #95.
+
 ### Fixed
 
 - `bump-and-release.yaml` cleanup no longer deletes the version tag/release on
